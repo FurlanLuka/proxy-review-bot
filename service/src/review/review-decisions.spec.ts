@@ -14,8 +14,18 @@ import {
 } from './review-decisions.js';
 
 const RELEASE_RULES = [{ head: 'develop', base: 'master' }];
-const AUTO = { reviewMode: 'auto', maxRounds: 5, manualStartBranches: RELEASE_RULES } as const;
-const MANUAL = { reviewMode: 'manual', maxRounds: 5, manualStartBranches: RELEASE_RULES } as const;
+const AUTO = {
+	reviewMode: 'auto',
+	maxRounds: 5,
+	manualStartBranches: RELEASE_RULES,
+	reviewDrafts: false,
+} as const;
+const MANUAL = {
+	reviewMode: 'manual',
+	maxRounds: 5,
+	manualStartBranches: RELEASE_RULES,
+	reviewDrafts: false,
+} as const;
 const RELEASE_LIVE = { headRefName: 'develop', baseRefName: 'master' };
 
 const decide = (overrides: Partial<Parameters<typeof decidePullRequestAction>[0]> = {}) => {
@@ -479,27 +489,52 @@ describe('isDecisionDeferred', () => {
 	it('paused, running or draft → deferred; closed or finished → never deferred', () => {
 		const live = makeLive();
 
-		expect(isDecisionDeferred({ tracked: makeTracked(), live, isPaused: true })).toBe(true);
 		expect(
-			isDecisionDeferred({ tracked: makeTracked({ status: 'reviewing' }), live, isPaused: false }),
+			isDecisionDeferred({ tracked: makeTracked(), live, isPaused: true, reviewDrafts: false }),
+		).toBe(true);
+		expect(
+			isDecisionDeferred({
+				tracked: makeTracked({ status: 'reviewing' }),
+				live,
+				isPaused: false,
+				reviewDrafts: false,
+			}),
 		).toBe(true);
 		expect(
 			isDecisionDeferred({
 				tracked: makeTracked(),
 				live: makeLive({ isDraft: true }),
 				isPaused: false,
+				reviewDrafts: false,
 			}),
 		).toBe(true);
-		expect(isDecisionDeferred({ tracked: makeTracked(), live, isPaused: false })).toBe(false);
+		expect(
+			isDecisionDeferred({ tracked: makeTracked(), live, isPaused: false, reviewDrafts: false }),
+		).toBe(false);
 		expect(
 			isDecisionDeferred({
 				tracked: makeTracked(),
 				live: makeLive({ state: 'closed' }),
 				isPaused: true,
+				reviewDrafts: false,
 			}),
 		).toBe(false);
 		expect(
-			isDecisionDeferred({ tracked: makeTracked({ status: 'done' }), live, isPaused: true }),
+			isDecisionDeferred({
+				tracked: makeTracked({ status: 'done' }),
+				live,
+				isPaused: true,
+				reviewDrafts: false,
+			}),
+		).toBe(false);
+
+		expect(
+			isDecisionDeferred({
+				tracked: makeTracked(),
+				live: makeLive({ isDraft: true }),
+				isPaused: false,
+				reviewDrafts: true,
+			}),
 		).toBe(false);
 	});
 });

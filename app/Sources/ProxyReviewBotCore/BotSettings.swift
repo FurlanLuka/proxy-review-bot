@@ -14,6 +14,8 @@ public struct BotSettings: Codable, Equatable, Sendable {
     public var manualStartBranches: [BranchPair]?
     public var claudeModel: String?
     public var autoUpdate: Bool?
+    /// Optional so settings from a service without the field still decode
+    public var reviewDrafts: Bool?
 }
 
 public enum ReviewMode: String, Codable, CaseIterable, Sendable {

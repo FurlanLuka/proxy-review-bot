@@ -175,11 +175,16 @@ describe('buildLiveUpdate', () => {
 });
 
 describe('planLinkedAdd', () => {
-	const plan = (existing: ReturnType<typeof makeTracked> | null, isDraft = false) => {
+	const plan = (
+		existing: ReturnType<typeof makeTracked> | null,
+		isDraft = false,
+		reviewDrafts = false,
+	) => {
 		return planLinkedAdd({
 			existing,
 			live: makeLive({ isDraft }),
 			isRequested: false,
+			reviewDrafts,
 			now: ANCHOR_TIME,
 		});
 	};
@@ -211,6 +216,13 @@ describe('planLinkedAdd', () => {
 	it('a draft PR requeued → waits in needs_review instead of queued', () => {
 		expect(plan(makeTracked({ status: 'done' }), true).update).toMatchObject({
 			status: 'needs_review',
+			isDraft: true,
+		});
+	});
+
+	it('a draft PR requeued with Review drafts on → queued like any PR', () => {
+		expect(plan(makeTracked({ status: 'done' }), true, true).update).toMatchObject({
+			status: 'queued',
 			isDraft: true,
 		});
 	});

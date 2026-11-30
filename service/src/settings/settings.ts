@@ -34,6 +34,8 @@ export const SETTINGS_SCHEMA = z
 		reviewInstructions: z.string().trim().max(4000).default(''),
 		pollIntervalSeconds: z.number().int().min(15).max(3600).default(60),
 		answerQuestions: z.boolean().default(true),
+		/** Off: drafts wait for a Review click until they're ready for review */
+		reviewDrafts: z.boolean().default(false),
 		autoUpdate: z.boolean().default(true),
 		watch: z.array(z.string().min(1)).default([]),
 		skip: z.array(z.string().min(1)).default([]),

@@ -32,7 +32,7 @@ interface DecidePullRequestActionParams {
 	isRequestedNow: boolean;
 	myReviewState: MyReviewState;
 	hasManualReview: boolean;
-	settings: Pick<Settings, 'reviewMode' | 'maxRounds' | 'manualStartBranches'>;
+	settings: Pick<Settings, 'reviewMode' | 'maxRounds' | 'manualStartBranches' | 'reviewDrafts'>;
 	isPaused: boolean;
 	now: number;
 }
@@ -115,18 +115,20 @@ interface IsDecisionDeferredParams {
 	tracked: Pick<TrackedPullRequest, 'status'>;
 	live: Pick<LivePullRequest, 'state' | 'isDraft'>;
 	isPaused: boolean;
+	reviewDrafts: boolean;
 }
 
 export const isDecisionDeferred = ({
 	tracked,
 	live,
 	isPaused,
+	reviewDrafts,
 }: IsDecisionDeferredParams): boolean => {
 	if (live.state === 'closed' || TERMINAL_STATUSES.has(tracked.status)) {
 		return false;
 	}
 
-	return isInFlight(tracked) || isPaused || live.isDraft;
+	return isInFlight(tracked) || isPaused || (live.isDraft && !reviewDrafts);
 };
 
 const giveUpAfterRounds = (rounds: number): PullRequestAction => ({
@@ -162,7 +164,7 @@ export const decidePullRequestAction = ({
 		return { kind: 'take_over' };
 	}
 
-	if (isDecisionDeferred({ tracked, live, isPaused })) {
+	if (isDecisionDeferred({ tracked, live, isPaused, reviewDrafts: settings.reviewDrafts })) {
 		return NONE;
 	}
 

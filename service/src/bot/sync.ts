@@ -128,7 +128,13 @@ export const syncPullRequests = async ({
 			});
 			const actionUpdate = buildActionUpdate(action, tracked, currentNow);
 			const isRequestChangeDeferred =
-				action.kind === 'none' && isDecisionDeferred({ tracked, live, isPaused });
+				action.kind === 'none' &&
+				isDecisionDeferred({
+					tracked,
+					live,
+					isPaused,
+					reviewDrafts: settings.reviewDrafts,
+				});
 
 			store.updatePullRequest(tracked.id, {
 				...buildLiveUpdate({

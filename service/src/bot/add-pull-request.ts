@@ -52,7 +52,12 @@ const applyLinkedAdd = ({
 	const { store } = dependencies;
 
 	if (existing === null) {
-		return store.insertLinked({ live, status: statusForLinkedPullRequest(live), isRequested, now });
+		return store.insertLinked({
+			live,
+			status: statusForLinkedPullRequest(live, dependencies.settingsStore.get().reviewDrafts),
+			isRequested,
+			now,
+		});
 	}
 
 	return plan.update === null ? existing : store.updatePullRequest(existing.id, plan.update);
@@ -103,7 +108,13 @@ export const addPullRequest = async ({
 	const currentNow = now();
 	const isRequested = viewerLogin !== null && isViewerRequested({ live, viewerLogin });
 	const existing = store.findPullRequest(live.owner, live.repo, live.number);
-	const plan = planLinkedAdd({ existing, live, isRequested, now: currentNow });
+	const plan = planLinkedAdd({
+		existing,
+		live,
+		isRequested,
+		reviewDrafts: dependencies.settingsStore.get().reviewDrafts,
+		now: currentNow,
+	});
 	const tracked = applyLinkedAdd({
 		dependencies,
 		existing,

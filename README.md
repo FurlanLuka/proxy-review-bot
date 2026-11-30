@@ -74,9 +74,10 @@ It keeps itself up to date: it checks for a new release every 6 hours and instal
 review is running, then restarts. **Updates** in Settings shows the version, has an **Update now**
 button, and turns automatic installs off.
 
-Draft PRs you're requested on show up too, but never start on their own while they're drafts: the
-card says **Draft PR**, and **Review** reviews it right away. Once the author marks it ready for
-review it follows **Start reviews** like any other PR.
+Draft PRs you're requested on show up too: the card says **Draft PR**, and **Review** reviews it
+right away. By default a draft never starts on its own; once the author marks it ready for review it
+follows **Start reviews** like any other PR. Turn on **Review drafts too** in Settings to treat
+drafts like any other PR from the start.
 
 Release PRs never start on their own. **Start manually** in Settings lists the head → base branches
 the bot leaves for you, `develop → master` and `develop → main` by default. Those PRs wait until you

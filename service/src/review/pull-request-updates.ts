@@ -185,8 +185,9 @@ export interface LinkedAddPlan {
 
 export const statusForLinkedPullRequest = (
 	live: Pick<LivePullRequest, 'isDraft'>,
+	reviewDrafts: boolean,
 ): PullRequestStatus => {
-	return live.isDraft ? 'needs_review' : 'queued';
+	return live.isDraft && !reviewDrafts ? 'needs_review' : 'queued';
 };
 
 const isRestartedByLink = (tracked: TrackedPullRequest): boolean => {
@@ -197,6 +198,7 @@ interface PlanLinkedAddParams {
 	existing: TrackedPullRequest | null;
 	live: Pick<LivePullRequest, 'isDraft'>;
 	isRequested: boolean;
+	reviewDrafts: boolean;
 	now: number;
 }
 
@@ -204,6 +206,7 @@ export const planLinkedAdd = ({
 	existing,
 	live,
 	isRequested,
+	reviewDrafts,
 	now,
 }: PlanLinkedAddParams): LinkedAddPlan => {
 	if (existing === null) {
@@ -216,7 +219,7 @@ export const planLinkedAdd = ({
 			update: {
 				...buildReviewCycleReset(now),
 				...CLEARED_REPAIR_SESSION,
-				status: statusForLinkedPullRequest(live),
+				status: statusForLinkedPullRequest(live, reviewDrafts),
 				source: 'link',
 				isRequested,
 				isDraft: live.isDraft,
@@ -231,7 +234,7 @@ export const planLinkedAdd = ({
 		return {
 			outcome: 'started',
 			update: {
-				status: statusForLinkedPullRequest(live),
+				status: statusForLinkedPullRequest(live, reviewDrafts),
 				isDraft: live.isDraft,
 				firstQueuedAt: firstQueuedAtFor(existing, now),
 				lastError: null,

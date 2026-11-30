@@ -40,6 +40,11 @@ struct SettingsFormView: View {
                 }
                 .pickerStyle(.segmented)
 
+                Toggle(isOn: reviewDrafts) {
+                    Text("Review drafts too")
+                    Text("Off: a draft waits for your Review click until it's ready for review")
+                }
+
                 EditableListView(
                     title: "Start manually",
                     placeholder: "head → base",
@@ -235,6 +240,14 @@ struct SettingsFormView: View {
             settings.maxParallelReviews ?? 3
         } set: { count in
             settings.maxParallelReviews = count
+        }
+    }
+
+    private var reviewDrafts: Binding<Bool> {
+        Binding {
+            settings.reviewDrafts ?? false
+        } set: { isOn in
+            settings.reviewDrafts = isOn
         }
     }
 

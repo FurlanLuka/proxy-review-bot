@@ -4174,3 +4174,40 @@ describe('draft PRs you are requested on', () => {
 		expect(setup.claude.reviewCalls).toEqual([]);
 	});
 });
+
+describe('Review drafts setting', () => {
+	const linkTo = (number: number) => `https://github.com/acme/api/pull/${number}`;
+
+	it('on, auto mode → a requested draft is reviewed on its own', async () => {
+		const setup = setUp({ reviewMode: 'auto', reviewDrafts: true });
+
+		setup.github.addPullRequest(7, { isDraft: true });
+		setup.claude.reviewOutcomes.push(draftedFor('head-1', 'comment'));
+		await setup.tickAndSettle();
+
+		expect(setup.claude.reviewCalls).toHaveLength(1);
+	});
+
+	it('on, manual mode → still waits for the Review click', async () => {
+		const setup = setUp({ reviewMode: 'manual', reviewDrafts: true });
+
+		setup.github.addPullRequest(7, { isDraft: true });
+		await setup.tickAndSettle();
+		await setup.tickAndSettle();
+
+		expect(setup.statusOf(7)?.status).toBe('needs_review');
+		expect(setup.claude.reviewCalls).toEqual([]);
+	});
+
+	it('on → a draft added by link is reviewed right away, not held until ready', async () => {
+		const setup = setUp({ reviewMode: 'manual', reviewDrafts: true });
+
+		await setup.tickAndSettle();
+		setup.github.addPullRequest(7, { isDraft: true }).isRequested = false;
+		setup.claude.reviewOutcomes.push(draftedFor('head-1', 'comment'));
+		await setup.bot.addPullRequest(linkTo(7));
+		await setup.settle();
+
+		expect(setup.claude.reviewCalls).toHaveLength(1);
+	});
+});
