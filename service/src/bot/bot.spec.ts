@@ -4123,3 +4123,54 @@ describe('restarting a running review', () => {
 		expect(setup.statusOf(7)?.status).toBe('waiting_on_author');
 	});
 });
+
+describe('draft PRs you are requested on', () => {
+	it('auto mode → listed, waiting for you, not reviewed on its own', async () => {
+		const setup = setUp({ reviewMode: 'auto' });
+
+		setup.github.addPullRequest(7, { isDraft: true });
+		await setup.tickAndSettle();
+		await setup.tickAndSettle();
+
+		expect(setup.statusOf(7)).toMatchObject({ status: 'needs_review', isDraft: true });
+		expect(setup.claude.reviewCalls).toEqual([]);
+	});
+
+	it('Review click → reviewed while still a draft', async () => {
+		const setup = setUp({ reviewMode: 'manual' });
+
+		setup.github.addPullRequest(7, { isDraft: true });
+		await setup.tickAndSettle();
+		setup.claude.reviewOutcomes.push(draftedFor('head-1', 'comment'));
+
+		expect(setup.bot.requestReview(setup.statusOf(7)?.id ?? 0)).toBe('ok');
+		await setup.tickAndSettle();
+
+		expect(setup.claude.reviewCalls).toHaveLength(1);
+		expect(setup.statusOf(7)?.status).toBe('draft_ready');
+	});
+
+	it('auto mode, marked ready for review → reviewed on its own', async () => {
+		const setup = setUp({ reviewMode: 'auto' });
+		const entry = setup.github.addPullRequest(7, { isDraft: true });
+
+		await setup.tickAndSettle();
+		entry.live.isDraft = false;
+		setup.claude.reviewOutcomes.push(draftedFor('head-1', 'comment'));
+		await setup.tickAndSettle();
+
+		expect(setup.claude.reviewCalls).toHaveLength(1);
+	});
+
+	it('manual mode, marked ready for review → still waits for the Review click', async () => {
+		const setup = setUp({ reviewMode: 'manual' });
+		const entry = setup.github.addPullRequest(7, { isDraft: true });
+
+		await setup.tickAndSettle();
+		entry.live.isDraft = false;
+		await setup.tickAndSettle();
+
+		expect(setup.statusOf(7)).toMatchObject({ status: 'needs_review', isDraft: false });
+		expect(setup.claude.reviewCalls).toEqual([]);
+	});
+});

@@ -98,6 +98,18 @@ final class OwnAndLinkedPullRequestTests: XCTestCase {
         XCTAssertEqual(PullRequestDetail.text(for: draftPullRequest, now: Date()), ReviewStep.upNext.label)
     }
 
+    func testRequestedDraftPullRequestSaysItIsADraft() {
+        var draftPullRequest = Fixtures.pullRequest(id: 1, status: .needsReview)
+        draftPullRequest.author = "jure"
+        draftPullRequest.isDraft = true
+
+        XCTAssertEqual(PullRequestDetail.text(for: draftPullRequest, now: Date()), "Draft PR · Requested by @jure")
+
+        draftPullRequest.isDraft = false
+
+        XCTAssertEqual(PullRequestDetail.text(for: draftPullRequest, now: Date()), "Requested by @jure")
+    }
+
     func testOwnDraftOnlyOffersComment() throws {
         var draft = try JSONDecoder().decode(
             ReviewDraft.self,

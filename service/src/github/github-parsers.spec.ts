@@ -23,12 +23,12 @@ describe('recorded gh fixtures', () => {
 		expect(first?.url).toContain('/pull/');
 	});
 
-	it('search results skip drafts', () => {
+	it('search results keep drafts', () => {
 		const withDraft = {
 			items: [{ ...searchFixture.items[0], draft: true }, ...searchFixture.items.slice(1)],
 		};
 
-		expect(parseSearchResults(withDraft)).toHaveLength(searchFixture.items.length - 1);
+		expect(parseSearchResults(withDraft)).toHaveLength(searchFixture.items.length);
 	});
 
 	it('pull request → head, branches and line counts', () => {

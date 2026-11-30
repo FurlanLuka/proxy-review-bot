@@ -1,6 +1,10 @@
 import Foundation
 
 public enum PullRequestDetail {
+    private static func requestedText(for pullRequest: PullRequest) -> String {
+        pullRequest.author.map { "Requested by @\($0)" } ?? "Waiting for your go-ahead"
+    }
+
     public static func text(for pullRequest: PullRequest, now: Date) -> String {
         switch pullRequest.status {
         case .needsReview where pullRequest.isWaitingForDraftToBeReady:
@@ -9,8 +13,10 @@ public enum PullRequestDetail {
             return manualStartText(for: pullRequest)
         case .needsReview where pullRequest.isReviewStarted:
             return ReviewStep.upNext.label
+        case .needsReview where pullRequest.isDraft == true:
+            return "Draft PR · " + requestedText(for: pullRequest)
         case .needsReview:
-            return pullRequest.author.map { "Requested by @\($0)" } ?? "Waiting for your go-ahead"
+            return requestedText(for: pullRequest)
         case .awaitingApproval:
             return waitingForYou(pullRequest.summary.map { "Ready to approve: \($0)" } ?? "Ready to approve")
         case .draftReady:

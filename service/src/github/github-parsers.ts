@@ -85,20 +85,18 @@ export type MyReviewState = 'approved' | 'changes_requested' | 'dismissed' | 'no
 export const parseSearchResults = (json: unknown): DiscoveredPullRequest[] => {
 	const response = SEARCH_RESPONSE_SCHEMA.parse(json);
 
-	return response.items
-		.filter((item) => item.draft !== true)
-		.map((item) => {
-			const [owner = '', repo = ''] = item.repository_url.split('/').slice(-2);
+	return response.items.map((item) => {
+		const [owner = '', repo = ''] = item.repository_url.split('/').slice(-2);
 
-			return {
-				owner,
-				repo,
-				number: item.number,
-				title: item.title,
-				url: item.html_url,
-				author: item.user.login,
-			};
-		});
+		return {
+			owner,
+			repo,
+			number: item.number,
+			title: item.title,
+			url: item.html_url,
+			author: item.user.login,
+		};
+	});
 };
 
 interface ParsePullRequestParams {

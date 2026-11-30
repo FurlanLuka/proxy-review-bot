@@ -9,7 +9,8 @@ import {
 import { GitHubRequestError } from './github-types.js';
 import type { GitHubClient, PullRequestReference } from './github-types.js';
 
-const SEARCH_QUERY = 'is:pr is:open draft:false user-review-requested:@me';
+// Drafts are listed too: they wait for a Review click, or start on their own once ready for review
+const SEARCH_QUERY = 'is:pr is:open user-review-requested:@me';
 
 const REVIEW_THREADS_QUERY = `query($owner:String!,$repo:String!,$number:Int!){
 	repository(owner:$owner,name:$repo){pullRequest(number:$number){

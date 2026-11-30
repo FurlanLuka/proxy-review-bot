@@ -77,11 +77,7 @@ export const createFakeGitHub = (clock: { now: number }): FakeGitHub => {
 		searchRequestedPullRequests: async () => {
 			return [...pullRequests.values()]
 				.filter(
-					(entry) =>
-						entry.isRequested &&
-						!entry.isHiddenFromSearch &&
-						entry.live.state === 'open' &&
-						!entry.live.isDraft,
+					(entry) => entry.isRequested && !entry.isHiddenFromSearch && entry.live.state === 'open',
 				)
 				.map(
 					(entry): DiscoveredPullRequest => ({
